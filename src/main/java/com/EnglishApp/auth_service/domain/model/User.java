@@ -44,6 +44,9 @@ public class User {
     @Column(name = "avatar_url", length = 512)
     private String avatarUrl;
 
+    @Column(length = 255)
+    private String bio;
+
     @Column(nullable = false)
     private Byte status = (byte) 1;
 

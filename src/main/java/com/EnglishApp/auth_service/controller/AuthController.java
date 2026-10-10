@@ -56,23 +56,24 @@ public class AuthController {
 
     @PostMapping("/login")
     public ApiResponse<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        String username = authService.resolveUsernameOrEmail(request.username());
         try {
             Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.username(), request.password())
+                    new UsernamePasswordAuthenticationToken(username, request.password())
             );
-            authService.ensureEmailVerified(request.username());
-            loginAttemptService.loginSucceeded(request.username());
-            log.info("login_success username={} ip={}", request.username(), clientIp(httpRequest));
+            authService.ensureEmailVerified(username);
+            loginAttemptService.loginSucceeded(username);
+            log.info("login_success username={} ip={}", username, clientIp(httpRequest));
             return ApiResponse.success("Login successfully", tokenService.createToken(authentication, httpRequest));
         } catch (BadCredentialsException ex) {
-            loginAttemptService.loginFailed(request.username());
-            log.warn("login_failed username={} ip={} reason=bad_credentials", request.username(), clientIp(httpRequest));
+            loginAttemptService.loginFailed(username);
+            log.warn("login_failed username={} ip={} reason=bad_credentials", username, clientIp(httpRequest));
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
         } catch (LockedException ex) {
-            log.warn("login_blocked username={} ip={}", request.username(), clientIp(httpRequest));
+            log.warn("login_blocked username={} ip={}", username, clientIp(httpRequest));
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Exceeded login attempt limit");
         } catch (DisabledException ex) {
-            log.warn("login_disabled username={} ip={}", request.username(), clientIp(httpRequest));
+            log.warn("login_disabled username={} ip={}", username, clientIp(httpRequest));
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User is not active");
         }
     }
