@@ -41,6 +41,7 @@ public class SecurityConfiguration {
                                 "/api/auth/verify-email",
                                 "/api/auth/resend-otp",
                                 "/api/auth/refresh",
+                                "/api/auth/logout",
                                 "/.well-known/jwks.json",
                                 "/actuator/health",
                                 "/actuator/info"

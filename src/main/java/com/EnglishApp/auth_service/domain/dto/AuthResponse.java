@@ -8,6 +8,7 @@ public record AuthResponse(
         long expiresIn,
         String username,
         Long userId,
-        List<String> roles
+        List<String> roles,
+        String refreshToken
 ) {
 }

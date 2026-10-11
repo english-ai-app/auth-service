@@ -5,6 +5,7 @@ import com.EnglishApp.auth_service.domain.dto.AuthResponse;
 import com.EnglishApp.auth_service.domain.dto.LoginRequest;
 import com.EnglishApp.auth_service.domain.dto.RegisterRequest;
 import com.EnglishApp.auth_service.domain.dto.RegisterResponse;
+import com.EnglishApp.auth_service.domain.dto.RefreshTokenRequest;
 import com.EnglishApp.auth_service.domain.dto.ResendOtpRequest;
 import com.EnglishApp.auth_service.domain.dto.VerifyEmailRequest;
 import com.EnglishApp.auth_service.service.AuthService;
@@ -79,14 +80,13 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    @ResponseStatus(HttpStatus.NOT_IMPLEMENTED)
-    public void refresh() {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Refresh token flow will be added after user persistence is ready");
+    public ApiResponse<AuthResponse> refresh(@Valid @RequestBody RefreshTokenRequest request, HttpServletRequest httpRequest) {
+        return ApiResponse.success("Token refreshed successfully", tokenService.refresh(request.refreshToken(), httpRequest));
     }
 
     @PostMapping("/logout")
-    public ApiResponse<Void> logout(Authentication authentication) {
-        log.info("logout_success username={}", authentication.getName());
+    public ApiResponse<Void> logout(@Valid @RequestBody RefreshTokenRequest request) {
+        tokenService.revoke(request.refreshToken());
         return ApiResponse.success("Logout successfully", null);
     }
 
