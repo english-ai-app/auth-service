@@ -9,6 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("oauth.properties")
 public class OauthProperties {
     private String secretKey;
+    private String issuer = "auth-service";
     private int defaultAccessTokenTimeout = 3600;
     private int defaultRefreshTokenTimeout = 84600;
 

@@ -59,8 +59,14 @@ maxFailedLoginAttempt: 5
 
 oauth:
   properties:
+    issuer: ${JWT_ISSUER:auth-service}
     default-access-token-timeout: 3600
     default-refresh-token-timeout: 86400
+
+security:
+  jwt:
+    private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+    public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
 
 app:
   kafka:

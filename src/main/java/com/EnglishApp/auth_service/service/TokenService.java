@@ -107,7 +107,7 @@ public class TokenService {
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .id(UUID.randomUUID().toString())
-                .issuer("auth-service")
+                .issuer(oauthProperties.getIssuer())
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .subject(username)
