@@ -71,3 +71,6 @@ security:
 app:
   kafka:
     user-registered-topic: ${USER_REGISTERED_TOPIC:english-app.user-registered.v1}
+  security:
+    oauth-client-registration:
+      require-admin: true

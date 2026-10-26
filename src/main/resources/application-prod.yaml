@@ -1,0 +1,4 @@
+app:
+  security:
+    oauth-client-registration:
+      require-admin: true
