@@ -1,5 +1,6 @@
 package com.EnglishApp.auth_service.service;
 
+import com.EnglishApp.auth_service.common.DataUtil;
 import com.EnglishApp.auth_service.domain.dto.AuthResponse;
 import com.EnglishApp.auth_service.domain.dto.RegisterRequest;
 import com.EnglishApp.auth_service.domain.dto.RegisterResponse;
@@ -17,6 +18,7 @@ import com.EnglishApp.auth_service.repo.UserRepository;
 import com.EnglishApp.auth_service.repo.UserRoleRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,13 +26,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-    private static final String DEFAULT_ROLE = "ADMIN";
+    private static final String DEFAULT_ROLE = "USER";
+    private static final String ADMIN_ROLE = "ADMIN";
+
+    @Value("${app.security.web-admin-registration.invite-code:}")
+    private String webAdminRegistrationInviteCode;
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -42,6 +50,16 @@ public class AuthService {
 
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
+        return register(request, DEFAULT_ROLE);
+    }
+
+    @Transactional
+    public RegisterResponse registerWebAdmin(RegisterRequest request, String inviteCode) {
+        validateWebAdminInviteCode(inviteCode);
+        return register(request, ADMIN_ROLE);
+    }
+
+    private RegisterResponse register(RegisterRequest request, String roleCode) {
         String email = normalizeEmail(request.email());
         String username = request.username().trim();
 
@@ -62,11 +80,11 @@ public class AuthService {
                 .build();
         User savedUser = userRepository.save(user);
 
-        Role userRole = roleRepository.findByCode(DEFAULT_ROLE)
+        Role userRole = roleRepository.findByCode(roleCode)
                 .orElseGet(() -> roleRepository.save(Role.builder()
-                        .code(DEFAULT_ROLE)
-                        .name("Admin")
-                        .description("Default dashboard administrator")
+                        .code(roleCode)
+                        .name(ADMIN_ROLE.equals(roleCode) ? "Admin" : "User")
+                        .description(ADMIN_ROLE.equals(roleCode) ? "English App administrator" : "Default English App user")
                         .build()));
         userRoleRepository.save(UserRole.builder()
                 .id(new UserRoleId(savedUser.getId(), userRole.getId()))
@@ -83,7 +101,11 @@ public class AuthService {
     public AuthResponse verifyEmail(VerifyEmailRequest request, HttpServletRequest httpRequest) {
         User user = getUserByEmail(request.email());
         if (user.getEmailVerifiedAt() != null) {
-            return tokenService.createTokenForUser(user.getUsername(), List.of("ROLE_" + DEFAULT_ROLE), httpRequest);
+            return tokenService.createTokenForUser(
+                    user.getUsername(),
+                    getUserAuthorities(user),
+                    httpRequest
+            );
         }
 
         if (!emailOtpService.verify(user, request.otp())) {
@@ -99,7 +121,11 @@ public class AuthService {
 
         user.setEmailVerifiedAt(LocalDateTime.now());
         userRepository.save(user);
-        return tokenService.createTokenForUser(user.getUsername(), List.of("ROLE_" + DEFAULT_ROLE), httpRequest);
+        return tokenService.createTokenForUser(
+                user.getUsername(),
+                getUserAuthorities(user),
+                httpRequest
+        );
     }
 
     @Transactional
@@ -155,5 +181,20 @@ public class AuthService {
             return null;
         }
         return value.trim();
+    }
+
+    private void validateWebAdminInviteCode(String inviteCode) {
+        if (webAdminRegistrationInviteCode == null || webAdminRegistrationInviteCode.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Web admin registration is not configured");
+        }
+        if (DataUtil.isNullOrEmpty(inviteCode) || !MessageDigest.isEqual(webAdminRegistrationInviteCode.getBytes(StandardCharsets.UTF_8), inviteCode.getBytes(StandardCharsets.UTF_8))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid admin invite code");
+        }
+    }
+
+    private List<String> getUserAuthorities(User user) {
+        return userRoleRepository.findByIdUserId(user.getId()).stream()
+                .map(userRole -> "ROLE_" + userRole.getRole().getCode())
+                .toList();
     }
 }

@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -43,6 +44,12 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ApiResponse.success("Register successfully. Please verify email.", authService.register(request));
+    }
+
+    @PostMapping("/register/web-admin")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<RegisterResponse> registerWebAdmin(@Valid @RequestBody RegisterRequest request, @RequestHeader(name = "X-Admin-Invite-Code", required = false) String inviteCode) {
+        return ApiResponse.success("Register successfully. Please verify email.", authService.registerWebAdmin(request, inviteCode));
     }
 
     @PostMapping("/verify-email")

@@ -59,6 +59,7 @@ public class SecurityConfiguration {
                                 "/",
                                 "/api/auth/login",
                                 "/api/auth/register",
+                                "/api/auth/register/web-admin",
                                 "/api/auth/verify-email",
                                 "/api/auth/resend-otp",
                                 "/api/auth/refresh",
@@ -132,6 +133,7 @@ public class SecurityConfiguration {
                 "Accept-Language",
                 "X-Tenant",
                 "X-System-Type",
+                "X-Admin-Invite-Code",
                 "X-B3-TraceId",
                 "X-B3-SpanId"
         ));
