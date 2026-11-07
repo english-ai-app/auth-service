@@ -50,6 +50,17 @@ public class SecurityConfiguration {
 
     @Bean
     @Order(2)
+    public SecurityFilterChain publicLoginSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                .securityMatcher("/api/auth/login")
+                .csrf(csrf -> csrf.disable())
+                .cors(Customizer.withDefaults())
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .build();
+    }
+
+    @Bean
+    @Order(3)
     public SecurityFilterChain securityFilterChain(HttpSecurity http, @Value("${app.security.oauth-client-registration.require-admin:true}") boolean requireAdmin) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())

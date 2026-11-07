@@ -52,8 +52,6 @@ logging:
       springframework:
         ws: INFO
         security: INFO
-    org.hibernate.SQL: DEBUG
-    org.hibernate.orm.jdbc.bind: TRACE
 
 maxFailedLoginAttempt: 5
 

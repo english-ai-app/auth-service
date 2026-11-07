@@ -2,3 +2,8 @@ app:
   security:
     oauth-client-registration:
       require-admin: false
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
