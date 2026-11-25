@@ -1,3 +1,14 @@
+spring:
+  kafka:
+    properties:
+      "[security.protocol]": ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      "[sasl.mechanism]": ${KAFKA_SASL_MECHANISM:PLAIN}
+      "[sasl.jaas.config]": ${KAFKA_SASL_JAAS_CONFIG:}
+  datasource:
+    url: 'jdbc:mysql://gateway01.ap-northeast-1.prod.aws.tidbcloud.com:4000/auth_service?sslMode=VERIFY_IDENTITY'
+    username: '2tJAoDojPNt1bmo.root'
+    password: 'lRx4ucLAgCiWyVww'
+
 app:
   security:
     oauth-client-registration:

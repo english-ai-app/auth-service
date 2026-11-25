@@ -2,6 +2,7 @@ package com.EnglishApp.auth_service.service;
 
 import com.EnglishApp.auth_service.domain.dto.CreateOAuthClientRequest;
 import com.EnglishApp.auth_service.domain.dto.OAuthClientResponse;
+import com.EnglishApp.auth_service.domain.dto.UpdateOAuthClientScopesRequest;
 import com.EnglishApp.auth_service.domain.model.OauthClient;
 import com.EnglishApp.auth_service.repo.OauthClientRepository;
 import com.EnglishApp.auth_service.service.impl.OAuthClientManagementServiceImpl;
@@ -92,6 +93,43 @@ class OAuthClientManagementServiceTest {
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> service.createClient(request)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+
+    @Test
+    void updatesExistingClientScopesWithoutChangingItsSecret() {
+        OauthClient existing = OauthClient.builder()
+                .clientId("learning-service")
+                .clientName("Learning Service")
+                .clientSecretHash("existing-hash")
+                .scopes("content.read")
+                .status((byte) 1)
+                .build();
+        UpdateOAuthClientScopesRequest request = new UpdateOAuthClientScopesRequest();
+        request.setScopes("ai.exercise.generate content.read");
+        when(clientRepository.findByClientId("learning-service")).thenReturn(java.util.Optional.of(existing));
+        when(clientRepository.save(existing)).thenReturn(existing);
+
+        OAuthClientResponse response = service.updateScopes("learning-service", request);
+
+        assertEquals("ai.exercise.generate content.read", response.getScopes());
+        assertEquals("existing-hash", existing.getClientSecretHash());
+        verify(clientRepository).save(existing);
+    }
+
+    @Test
+    void rejectsUpdateWithInvalidScope() {
+        UpdateOAuthClientScopesRequest request = new UpdateOAuthClientScopesRequest();
+        request.setScopes("ai.exercise.generate;admin");
+        when(clientRepository.findByClientId("learning-service")).thenReturn(java.util.Optional.of(
+                OauthClient.builder().clientId("learning-service").build()
+        ));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.updateScopes("learning-service", request)
         );
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());

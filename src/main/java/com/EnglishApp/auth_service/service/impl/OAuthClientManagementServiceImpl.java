@@ -2,6 +2,7 @@ package com.EnglishApp.auth_service.service.impl;
 
 import com.EnglishApp.auth_service.domain.dto.CreateOAuthClientRequest;
 import com.EnglishApp.auth_service.domain.dto.OAuthClientResponse;
+import com.EnglishApp.auth_service.domain.dto.UpdateOAuthClientScopesRequest;
 import com.EnglishApp.auth_service.domain.model.OauthClient;
 import com.EnglishApp.auth_service.repo.OauthClientRepository;
 import com.EnglishApp.auth_service.service.OAuthClientManagementService;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.TreeSet;
+import java.util.List;
 import java.util.regex.Pattern;
 
 @Service
@@ -31,14 +33,7 @@ public class OAuthClientManagementServiceImpl implements OAuthClientManagementSe
             throw new ResponseStatusException(HttpStatus.CONFLICT, "OAuth client already exists");
         }
 
-        TreeSet<String> parsedScopes = new TreeSet<>();
-        for (String scope : request.getScopes().trim().split("\\s+")) {
-            if (!SCOPE_PATTERN.matcher(scope).matches()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid OAuth scope");
-            }
-            parsedScopes.add(scope);
-        }
-        String scopes = String.join(" ", parsedScopes);
+        String scopes = normalizeScopes(request.getScopes());
 
         OauthClient client = OauthClient.builder()
                 .clientId(clientId)
@@ -55,5 +50,42 @@ public class OAuthClientManagementServiceImpl implements OAuthClientManagementSe
                 savedClient.getScopes(),
                 savedClient.getStatus()
         );
+    }
+
+    @Override
+    public List<OAuthClientResponse> getClients() {
+        return oauthClientRepository.findAll().stream()
+                .map(client -> new OAuthClientResponse(
+                        client.getClientId(),
+                        client.getClientName(),
+                        client.getScopes(),
+                        client.getStatus()))
+                .toList();
+    }
+
+    @Transactional
+    @Override
+    public OAuthClientResponse updateScopes(String clientId, UpdateOAuthClientScopesRequest request) {
+        OauthClient client = oauthClientRepository.findByClientId(clientId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "OAuth client not found"));
+        client.setScopes(normalizeScopes(request.getScopes()));
+        OauthClient savedClient = oauthClientRepository.save(client);
+        return new OAuthClientResponse(
+                savedClient.getClientId(),
+                savedClient.getClientName(),
+                savedClient.getScopes(),
+                savedClient.getStatus()
+        );
+    }
+
+    private String normalizeScopes(String rawScopes) {
+        TreeSet<String> parsedScopes = new TreeSet<>();
+        for (String scope : rawScopes.trim().split("\\s+")) {
+            if (!SCOPE_PATTERN.matcher(scope).matches()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid OAuth scope");
+            }
+            parsedScopes.add(scope);
+        }
+        return String.join(" ", parsedScopes);
     }
 }

@@ -112,6 +112,17 @@ class AuthServiceRegistrationTest {
     }
 
     @Test
+    void dashboardRegistrationAlwaysAssignsAdminRole() {
+        prepareRegistration("ADMIN");
+
+        authService.registerAdminFromDashboard(registerRequest());
+
+        ArgumentCaptor<UserRole> userRoleCaptor = ArgumentCaptor.forClass(UserRole.class);
+        verify(userRoleRepository).save(userRoleCaptor.capture());
+        assertEquals("ADMIN", userRoleCaptor.getValue().getRole().getCode());
+    }
+
+    @Test
     void webRegistrationRejectsInvalidInviteBeforeCreatingUser() {
         assertThrows(
                 ResponseStatusException.class,

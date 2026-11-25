@@ -2,6 +2,8 @@ package com.EnglishApp.auth_service.service;
 
 import com.EnglishApp.auth_service.common.DataUtil;
 import com.EnglishApp.auth_service.domain.dto.AuthResponse;
+import com.EnglishApp.auth_service.domain.dto.AdminUserPageResponse;
+import com.EnglishApp.auth_service.domain.dto.AdminUserResponse;
 import com.EnglishApp.auth_service.domain.dto.RegisterRequest;
 import com.EnglishApp.auth_service.domain.dto.RegisterResponse;
 import com.EnglishApp.auth_service.domain.dto.ResendOtpRequest;
@@ -19,6 +21,9 @@ import com.EnglishApp.auth_service.repo.UserRoleRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -57,6 +62,45 @@ public class AuthService {
     public RegisterResponse registerWebAdmin(RegisterRequest request, String inviteCode) {
         validateWebAdminInviteCode(inviteCode);
         return register(request, ADMIN_ROLE);
+    }
+
+    @Transactional
+    public RegisterResponse registerAdminFromDashboard(RegisterRequest request) {
+        return register(request, ADMIN_ROLE);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminUserPageResponse getUsersForAdmin(int page, int size, String keyword) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be 1 to 100");
+        }
+        String normalizedKeyword = blankToNull(keyword);
+        Page<User> users = userRepository.searchForAdmin(
+                normalizedKeyword,
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))
+        );
+        List<AdminUserResponse> items = users.getContent().stream()
+                .map(user -> new AdminUserResponse(
+                        user.getId(),
+                        user.getEmail(),
+                        user.getUsername(),
+                        user.getDisplayName(),
+                        user.getPhone(),
+                        user.getStatus(),
+                        user.getEmailVerifiedAt() != null,
+                        userRoleRepository.findByIdUserId(user.getId()).stream()
+                                .map(userRole -> userRole.getRole().getCode())
+                                .toList(),
+                        user.getCreatedAt()
+                ))
+                .toList();
+        return new AdminUserPageResponse(
+                items,
+                users.getNumber(),
+                users.getSize(),
+                users.getTotalElements(),
+                users.getTotalPages()
+        );
     }
 
     private RegisterResponse register(RegisterRequest request, String roleCode) {

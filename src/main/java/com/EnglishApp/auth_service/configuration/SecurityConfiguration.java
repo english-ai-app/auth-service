@@ -79,6 +79,9 @@ public class SecurityConfiguration {
                                 "/actuator/health",
                                 "/actuator/info"
                         ).permitAll();
+                    auth.requestMatchers("/api/auth/admin/**").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.GET, "/api/auth/oauth-clients").hasRole("ADMIN");
+                    auth.requestMatchers(HttpMethod.PUT, "/api/auth/oauth-clients/**").hasRole("ADMIN");
                     if (requireAdmin) {
                         auth.requestMatchers(HttpMethod.POST, "/api/auth/oauth-clients").hasRole("ADMIN");
                     } else {

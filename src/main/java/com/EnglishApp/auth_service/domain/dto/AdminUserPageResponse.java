@@ -1,0 +1,18 @@
+package com.EnglishApp.auth_service.domain.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class AdminUserPageResponse {
+    private List<AdminUserResponse> items;
+    private int page;
+    private int size;
+    private long totalElements;
+    private int totalPages;
+}
