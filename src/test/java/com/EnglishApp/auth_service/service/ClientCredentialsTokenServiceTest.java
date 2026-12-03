@@ -63,6 +63,14 @@ class ClientCredentialsTokenServiceTest {
     }
 
     @Test
+    void issuesTokenWithAllClientScopesWhenNoScopeIsRequested() {
+        var response = service.issueToken("learning-service", "service-secret", null);
+
+        assertEquals("content.read content.write", response.scope());
+        verify(jwtEncoder).encode(any(JwtEncoderParameters.class));
+    }
+
+    @Test
     void rejectsScopesNotGrantedToClient() {
         assertThrows(
                 ResponseStatusException.class,
