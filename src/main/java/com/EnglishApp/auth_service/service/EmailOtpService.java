@@ -1,5 +1,6 @@
 package com.EnglishApp.auth_service.service;
 
+import com.EnglishApp.auth_service.common.DateUtils;
 import com.EnglishApp.auth_service.domain.model.EmailVerificationOtp;
 import com.EnglishApp.auth_service.domain.model.User;
 import com.EnglishApp.auth_service.repo.EmailVerificationOtpRepository;
@@ -9,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
-import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +27,7 @@ public class EmailOtpService {
         EmailVerificationOtp verificationOtp = EmailVerificationOtp.builder()
                 .user(user)
                 .otpHash(passwordEncoder.encode(otp))
-                .expiresAt(LocalDateTime.now().plusMinutes(OTP_TTL_MINUTES))
+                .expiresAt(DateUtils.now().plusMinutes(OTP_TTL_MINUTES))
                 .build();
 
         EmailVerificationOtp savedOtp = otpRepository.save(verificationOtp);
@@ -42,7 +42,7 @@ public class EmailOtpService {
     }
 
     public boolean isExpired(EmailVerificationOtp otp) {
-        return otp == null || otp.getExpiresAt().isBefore(LocalDateTime.now());
+        return otp == null || otp.getExpiresAt().isBefore(DateUtils.now());
     }
 
     @Transactional
@@ -56,7 +56,7 @@ public class EmailOtpService {
             return false;
         }
 
-        otp.setVerifiedAt(LocalDateTime.now());
+        otp.setVerifiedAt(DateUtils.now());
         otpRepository.save(otp);
         return true;
     }

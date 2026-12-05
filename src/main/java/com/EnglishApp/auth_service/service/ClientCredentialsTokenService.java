@@ -1,5 +1,7 @@
 package com.EnglishApp.auth_service.service;
 
+import com.EnglishApp.auth_service.common.DateUtils;
+import com.EnglishApp.auth_service.common.DataUtil;
 import com.EnglishApp.auth_service.configuration.OauthProperties;
 import com.EnglishApp.auth_service.domain.dto.OAuthTokenResponse;
 import com.EnglishApp.auth_service.domain.model.OauthClient;
@@ -34,7 +36,7 @@ public class ClientCredentialsTokenService {
                 .orElseThrow(this::invalidClient);
 
         Set<String> allowedScopes = parseScopes(client.getScopes());
-        Set<String> grantedScopes = requestedScope == null || requestedScope.isBlank()
+        Set<String> grantedScopes = DataUtil.isNullOrEmpty(requestedScope)
                 ? allowedScopes
                 : parseScopes(requestedScope);
 
@@ -42,7 +44,7 @@ public class ClientCredentialsTokenService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid scope");
         }
 
-        Instant now = Instant.now();
+        Instant now = DateUtils.instantNow();
         long expiresIn = oauthProperties.getDefaultAccessTokenTimeout();
         String scope = grantedScopes.stream().sorted().collect(Collectors.joining(" "));
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -59,7 +61,7 @@ public class ClientCredentialsTokenService {
     }
 
     private Set<String> parseScopes(String scopes) {
-        if (scopes == null || scopes.isBlank()) {
+        if (DataUtil.isNullOrEmpty(scopes)) {
             return Set.of();
         }
         return Arrays.stream(scopes.trim().split("\\s+"))

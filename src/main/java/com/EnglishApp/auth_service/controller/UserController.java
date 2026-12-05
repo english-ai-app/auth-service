@@ -1,5 +1,6 @@
 package com.EnglishApp.auth_service.controller;
 
+import com.EnglishApp.auth_service.common.DataUtil;
 import com.EnglishApp.auth_service.domain.dto.ApiResponse;
 import com.EnglishApp.auth_service.domain.dto.UserProfileResponse;
 import com.EnglishApp.auth_service.domain.dto.UserProfileUpdateRequest;
@@ -38,9 +39,9 @@ public class UserController {
     ) {
         User user = getCurrentUser(authentication.getName());
         user.setDisplayName(request.displayName().trim());
-        user.setPhone(blankToNull(request.phone()));
-        user.setBio(blankToNull(request.bio()));
-        user.setAvatarUrl(blankToNull(request.avatarUrl()));
+        user.setPhone(DataUtil.trimToDefault(request.phone(), null));
+        user.setBio(DataUtil.trimToDefault(request.bio(), null));
+        user.setAvatarUrl(DataUtil.trimToDefault(request.avatarUrl(), null));
         User savedUser = userRepository.save(user);
         return ApiResponse.success("Profile updated successfully", toProfile(savedUser));
     }
@@ -64,7 +65,4 @@ public class UserController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
-    private String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
-    }
 }

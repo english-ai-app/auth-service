@@ -3,7 +3,10 @@ package com.EnglishApp.auth_service.common;
 import java.util.Collection;
 import java.util.List;
 
-public class DataUtil {
+public final class DataUtil {
+    private DataUtil() {
+    }
+
     public static boolean nullOrEmpty(CharSequence cs) {
         int strLen;
         if (cs == null || (strLen = cs.length()) == 0) {
@@ -31,6 +34,10 @@ public class DataUtil {
 
     public static String trimToEmpty(String value) {
         return value == null ? "" : value.trim();
+    }
+
+    public static String trimToDefault(String value, String defaultValue) {
+        return isNullOrEmpty(value) ? defaultValue : value.trim();
     }
 
     public static String emptyToDefault(String value, String defaultValue) {

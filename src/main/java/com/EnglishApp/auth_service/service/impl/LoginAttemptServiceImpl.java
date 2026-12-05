@@ -1,5 +1,6 @@
 package com.EnglishApp.auth_service.service.impl;
 
+import com.EnglishApp.auth_service.common.DateUtils;
 import com.EnglishApp.auth_service.service.LoginAttemptService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +31,7 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
     public void loginFailed(String key) {
         attempts.compute(normalize(key), (username, counter) -> {
             if (counter == null || counter.isExpired()) {
-                return new AttemptCounter(1, Instant.now().plusSeconds(BLOCK_WINDOW_SECONDS));
+                return new AttemptCounter(1, DateUtils.instantNow().plusSeconds(BLOCK_WINDOW_SECONDS));
             }
             return counter.incremented();
         });
@@ -52,7 +53,7 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
 
     private record AttemptCounter(int count, Instant expiresAt) {
         private boolean isExpired() {
-            return Instant.now().isAfter(expiresAt);
+            return DateUtils.instantNow().isAfter(expiresAt);
         }
 
         private AttemptCounter incremented() {

@@ -1,5 +1,7 @@
 package com.EnglishApp.auth_service.service;
 
+import com.EnglishApp.auth_service.common.DateUtils;
+import com.EnglishApp.auth_service.common.DataUtil;
 import com.EnglishApp.auth_service.common.Constants;
 import com.EnglishApp.auth_service.configuration.OauthProperties;
 import com.EnglishApp.auth_service.domain.dto.AuthResponse;
@@ -25,7 +27,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.List;
@@ -64,7 +65,7 @@ public class TokenService {
     public AuthResponse refresh(String rawRefreshToken, HttpServletRequest request) {
         RefreshToken storedToken = refreshTokenRepository.findByTokenHashForUpdate(hashToken(rawRefreshToken))
                 .filter(token -> token.getRevokedAt() == null)
-                .filter(token -> token.getExpiresAt().isAfter(LocalDateTime.now()))
+                .filter(token -> token.getExpiresAt().isAfter(DateUtils.now()))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED,
                         "Refresh token is invalid or expired"
@@ -75,7 +76,7 @@ public class TokenService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User account is not active");
         }
 
-        storedToken.setRevokedAt(LocalDateTime.now());
+        storedToken.setRevokedAt(DateUtils.now());
         refreshTokenRepository.save(storedToken);
 
         List<String> roles = userRoleRepository.findByIdUserId(user.getId()).stream()
@@ -89,14 +90,14 @@ public class TokenService {
         refreshTokenRepository.findByTokenHash(hashToken(rawRefreshToken))
                 .filter(token -> token.getRevokedAt() == null)
                 .ifPresent(token -> {
-                    token.setRevokedAt(LocalDateTime.now());
+                    token.setRevokedAt(DateUtils.now());
                     refreshTokenRepository.save(token);
                 });
     }
 
     private AuthResponse issueTokens(User user, List<String> roles, HttpServletRequest request) {
         String username = user.getUsername();
-        Instant now = Instant.now();
+        Instant now = DateUtils.instantNow();
         Instant expiresAt = now.plusSeconds(oauthProperties.getDefaultAccessTokenTimeout());
 
         Map<String, Object> actionUser = Map.of(
@@ -124,7 +125,7 @@ public class TokenService {
                 .user(user)
                 .tokenHash(hashToken(refreshToken))
                 .deviceInfo(request.getHeader("User-Agent"))
-                .expiresAt(LocalDateTime.now().plusSeconds(oauthProperties.getDefaultRefreshTokenTimeout()))
+                .expiresAt(DateUtils.now().plusSeconds(oauthProperties.getDefaultRefreshTokenTimeout()))
                 .build());
 
         return new AuthResponse(
@@ -156,7 +157,7 @@ public class TokenService {
 
     private String clientIp(HttpServletRequest request) {
         String forwardedFor = request.getHeader("X-Forwarded-For");
-        if (forwardedFor != null && !forwardedFor.isBlank()) {
+        if (DataUtil.hasText(forwardedFor)) {
             return forwardedFor.split(",")[0].trim();
         }
         return request.getRemoteAddr();

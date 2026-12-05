@@ -1,5 +1,6 @@
 package com.EnglishApp.auth_service.service;
 
+import com.EnglishApp.auth_service.common.DataUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,7 +27,7 @@ public class MailService {
         }
 
         SimpleMailMessage message = new SimpleMailMessage();
-        if (from != null && !from.isBlank()) {
+        if (DataUtil.hasText(from)) {
             message.setFrom(from);
         }
         message.setTo(email);

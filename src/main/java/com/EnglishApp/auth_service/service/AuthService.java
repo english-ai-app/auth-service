@@ -1,5 +1,6 @@
 package com.EnglishApp.auth_service.service;
 
+import com.EnglishApp.auth_service.common.DateUtils;
 import com.EnglishApp.auth_service.common.DataUtil;
 import com.EnglishApp.auth_service.domain.dto.AuthResponse;
 import com.EnglishApp.auth_service.domain.dto.AdminUserPageResponse;
@@ -33,7 +34,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -74,7 +74,7 @@ public class AuthService {
         if (page < 0 || size < 1 || size > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be 1 to 100");
         }
-        String normalizedKeyword = blankToNull(keyword);
+        String normalizedKeyword = DataUtil.trimToDefault(keyword, null);
         Page<User> users = userRepository.searchForAdmin(
                 normalizedKeyword,
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))
@@ -116,9 +116,9 @@ public class AuthService {
 
         User user = User.builder()
                 .email(email)
-                .phone(blankToNull(request.phone()))
+                .phone(DataUtil.trimToDefault(request.phone(), null))
                 .username(username)
-                .displayName(blankToNull(request.displayName()))
+                .displayName(DataUtil.trimToDefault(request.displayName(), null))
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .status((byte) 1)
                 .build();
@@ -163,7 +163,7 @@ public class AuthService {
             );
         }
 
-        user.setEmailVerifiedAt(LocalDateTime.now());
+        user.setEmailVerifiedAt(DateUtils.now());
         userRepository.save(user);
         return tokenService.createTokenForUser(
                 user.getUsername(),
@@ -220,15 +220,8 @@ public class AuthService {
         return email == null ? "" : email.trim().toLowerCase();
     }
 
-    private String blankToNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return value.trim();
-    }
-
     private void validateWebAdminInviteCode(String inviteCode) {
-        if (webAdminRegistrationInviteCode == null || webAdminRegistrationInviteCode.isBlank()) {
+        if (DataUtil.isNullOrEmpty(webAdminRegistrationInviteCode)) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Web admin registration is not configured");
         }
         if (DataUtil.isNullOrEmpty(inviteCode) || !MessageDigest.isEqual(webAdminRegistrationInviteCode.getBytes(StandardCharsets.UTF_8), inviteCode.getBytes(StandardCharsets.UTF_8))) {

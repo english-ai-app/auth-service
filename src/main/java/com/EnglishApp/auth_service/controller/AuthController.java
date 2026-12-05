@@ -1,5 +1,6 @@
 package com.EnglishApp.auth_service.controller;
 
+import com.EnglishApp.auth_service.common.DataUtil;
 import com.EnglishApp.auth_service.domain.dto.ApiResponse;
 import com.EnglishApp.auth_service.domain.dto.AuthResponse;
 import com.EnglishApp.auth_service.domain.dto.LoginRequest;
@@ -99,7 +100,7 @@ public class AuthController {
 
     private String clientIp(HttpServletRequest request) {
         String forwardedFor = request.getHeader("X-Forwarded-For");
-        if (forwardedFor != null && !forwardedFor.isBlank()) {
+        if (DataUtil.hasText(forwardedFor)) {
             return forwardedFor.split(",")[0].trim();
         }
         return request.getRemoteAddr();
