@@ -74,3 +74,7 @@ app:
       require-admin: true
     web-admin-registration:
       invite-code: ${WEB_ADMIN_REGISTRATION_INVITE_CODE:hvduc75}
+
+services:
+  gamification:
+    token: ${GAMIFICATION_SERVICE_TOKEN:}

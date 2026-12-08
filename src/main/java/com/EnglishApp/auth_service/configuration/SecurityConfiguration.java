@@ -10,6 +10,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
@@ -79,6 +80,7 @@ public class SecurityConfiguration {
                                 "/actuator/health",
                                 "/actuator/info"
                         ).permitAll();
+                    auth.requestMatchers("/api/auth/internal/public-profiles").permitAll();
                     auth.requestMatchers("/api/auth/admin/**").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.GET, "/api/auth/oauth-clients").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.PUT, "/api/auth/oauth-clients/**").hasRole("ADMIN");
@@ -121,7 +123,7 @@ public class SecurityConfiguration {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(username -> {
             if (loginAttemptService.isBlocked(username)) {
-                throw new org.springframework.security.authentication.LockedException("Exceeded login attempt limit");
+                throw new LockedException("Exceeded login attempt limit");
             }
             return userDetailsService.loadUserByUsername(username);
         });
