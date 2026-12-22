@@ -15,12 +15,14 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
   jpa:
+    show-sql: false
     hibernate:
       ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
 
   mail:
     host: smtp.gmail.com
@@ -48,6 +50,8 @@ management:
 
 logging:
   level:
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:DEBUG}
+    org.hibernate.orm.jdbc.bind: ${SQL_BIND_LOG_LEVEL:OFF}
     org:
       springframework:
         ws: INFO
