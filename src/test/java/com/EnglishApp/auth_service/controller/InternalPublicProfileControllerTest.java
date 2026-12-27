@@ -9,7 +9,6 @@ import com.EnglishApp.auth_service.repo.UserRepository;
 import java.util.List;
 import org.junit.jupiter.api.*;
 import org.springframework.http.MediaType;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.*;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -20,7 +19,6 @@ class InternalPublicProfileControllerTest {
   @BeforeEach
   void configure() {
     var controller = new InternalPublicProfileController(users);
-    ReflectionTestUtils.setField(controller, "token", "test-token");
     http = MockMvcBuilders.standaloneSetup(controller).build();
   }
 
@@ -39,7 +37,6 @@ class InternalPublicProfileControllerTest {
                     .build()));
     http.perform(
             post("/api/auth/internal/public-profiles")
-                .header("X-Gamification-Token", "test-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("[7]"))
         .andExpect(status().isOk())
@@ -47,15 +44,5 @@ class InternalPublicProfileControllerTest {
         .andExpect(jsonPath("$.data[0].displayName").value("Người học"))
         .andExpect(jsonPath("$.data[0].email").doesNotExist())
         .andExpect(jsonPath("$.data[0].passwordHash").doesNotExist());
-  }
-
-  @Test
-  void rejectsMissingTokenBeforeReadingUsers() throws Exception {
-    http.perform(
-            post("/api/auth/internal/public-profiles")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("[7]"))
-        .andExpect(status().isUnauthorized());
-    verifyNoInteractions(users);
   }
 }

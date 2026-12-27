@@ -1,5 +1,6 @@
 spring:
   kafka:
+    bootstrap-servers: kafka:29092
     properties:
       "[security.protocol]": ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
       "[sasl.mechanism]": ${KAFKA_SASL_MECHANISM:PLAIN}
@@ -13,3 +14,8 @@ app:
   security:
     oauth-client-registration:
       require-admin: true
+
+logging:
+  level:
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: 'OFF'

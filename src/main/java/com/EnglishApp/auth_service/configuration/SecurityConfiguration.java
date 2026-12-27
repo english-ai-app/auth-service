@@ -62,7 +62,8 @@ public class SecurityConfiguration {
 
     @Bean
     @Order(3)
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, @Value("${app.security.oauth-client-registration.require-admin:true}") boolean requireAdmin) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, @Value("${app.security.oauth-client-registration.require-admin:true}") boolean requireAdmin,
+                                                   @Value("${app.security.internal.public-profile-client-id}") String publicProfileClientId) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
@@ -80,7 +81,8 @@ public class SecurityConfiguration {
                                 "/actuator/health",
                                 "/actuator/info"
                         ).permitAll();
-                    auth.requestMatchers("/api/auth/internal/public-profiles").permitAll();
+                    auth.requestMatchers("/api/auth/internal/public-profiles")
+                            .access(new ServiceClientAuthorizationManager(publicProfileClientId));
                     auth.requestMatchers("/api/auth/admin/**").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.GET, "/api/auth/oauth-clients").hasRole("ADMIN");
                     auth.requestMatchers(HttpMethod.PUT, "/api/auth/oauth-clients/**").hasRole("ADMIN");

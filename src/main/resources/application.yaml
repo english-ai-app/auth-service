@@ -2,6 +2,9 @@ server:
   port: 8082
 
 spring:
+  # Không chỉ định profile thì chạy dev
+  profiles:
+    default: dev
   application:
     name: auth-service
   datasource:
@@ -40,9 +43,6 @@ management:
   tracing:
     sampling:
       probability: 0.0
-  zipkin:
-    tracing:
-      endpoint: http://localhost:9411/api/v2/spans
   endpoints:
     web:
       exposure:
@@ -74,11 +74,10 @@ app:
   kafka:
     user-registered-topic: ${USER_REGISTERED_TOPIC:english-app.user-registered.v1}
   security:
+    internal:
+      public-profile-client-id: ${GAMIFICATION_SERVICE_OAUTH_CLIENT_ID:gamification-service}
     oauth-client-registration:
       require-admin: true
     web-admin-registration:
       invite-code: ${WEB_ADMIN_REGISTRATION_INVITE_CODE:hvduc75}
 
-services:
-  gamification:
-    token: ${GAMIFICATION_SERVICE_TOKEN:}

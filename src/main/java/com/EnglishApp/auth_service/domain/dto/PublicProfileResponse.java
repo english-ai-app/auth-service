@@ -6,7 +6,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PublicProfileResponse {
-  private Long userId;
-  private String displayName;
-  private String avatarUrl;
+    private Long userId;
+    private String displayName;
+    private String avatarUrl;
 }
